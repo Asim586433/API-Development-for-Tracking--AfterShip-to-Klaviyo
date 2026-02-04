@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Development for Tracking: AfterShip to Klaviyo</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #4a6fa5 0%, #2c3e50 100%);
+            color: white;
+            padding: 30px 0;
+            border-radius: 0 0 10px 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo i {
+            font-size: 2.5rem;
+            color: #4fc3f7;
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            max-width: 800px;
+        }
+        
+        .status-badge {
+            background-color: #4CAF50;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        @media (max-width: 992px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+        
+        .card h2 {
+            color: #2c3e50;
+            border-bottom: 2px solid #eaeaea;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .card h2 i {
+            color: #4a6fa5;
+        }
+        
+        .endpoint {
+            background-color: #f8f9fa;
+            border-left: 4px solid #4a6fa5;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 0 5px 5px 0;
+        }
+        
+        .endpoint-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .method {
+            background-color: #4a6fa5;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-weight: bold;
+            margin-right: 10px;
+            font-size: 0.9rem;
+        }
+        
+        .url {
+            font-family: monospace;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .parameter {
+            display: grid;
+            grid-template-columns: 150px 1fr;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .parameter-name {
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .parameter-desc {
+            color: #555;
+        }
+        
+        .required {
+            color: #e74c3c;
+            font-size: 0.8rem;
+        }
+        
+        .json-example {
+            background-color: #2c3e50;
+            color: #eaeaea;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 0.9rem;
+            overflow-x: auto;
+            margin: 15px 0;
+            line-height: 1.5;
+        }
+        
+        .json-key {
+            color: #4fc3f7;
+        }
+        
+        .json-string {
+            color: #98c379;
+        }
+        
+        .json-number {
+            color: #d19a66;
+        }
+        
+        .test-area {
+            margin-top: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+        
+        textarea {
+            font-family: monospace;
+            min-height: 150px;
+            resize: vertical;
+        }
+        
+        .btn {
+            background-color: #4a6fa5;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: background-color 0.3s;
+        }
+        
+        .btn:hover {
+            background-color: #3a5a8a;
+        }
+        
+        .btn-success {
+            background-color: #4CAF50;
+        }
+        
+        .btn-success:hover {
+            background-color: #3d8b40;
+        }
+        
+        .response-area {
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .response-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .response-status {
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        
+        .flow-diagram {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 30px 0;
+        }
+        
+        .flow-step {
+            display: flex;
+            align-items: center;
+            margin: 15px 0;
+            width: 100%;
+        }
+        
+        .step-number {
+            background-color: #4a6fa5;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 20px;
+            flex-shrink: 0;
+        }
+        
+        .step-content {
+            background-color: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+            flex-grow: 1;
+        }
+        
+        .step-arrow {
+            font-size: 1.5rem;
+            color: #4a6fa5;
+            margin-left: 20px;
+        }
+        
+        .code-block {
+            background-color: #f4f4f4;
+            border-left: 3px solid #4a6fa5;
+            padding: 15px;
+            margin: 15px 0;
+            font-family: monospace;
+            overflow-x: auto;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            margin-top: 40px;
+            color: #777;
+            border-top: 1px solid #eee;
+        }
+        
+        .note {
+            background-color: #fff8e1;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 0 5px 5px 0;
+        }
+        
+        .note strong {
+            color: #ff9800;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-shipping-fast"></i>
+                    <div>
+                        <h1>API Development for Tracking Purposes</h1>
+                        <p class="subtitle">Integration of AfterShip Tracking API with Klaviyo for automated shipment tracking notifications</p>
+                    </div>
+                </div>
+                <div class="status-badge">
+                    <i class="fas fa-check-circle"></i>
+                    <span>API Ready for Implementation</span>
+                </div>
+            </div>
+        </div>
+    </header>
+    
+    <div class="container">
+        <div class="main-content">
+            <div>
+                <div class="card">
+                    <h2><i class="fas fa-bullseye"></i> Project Summary</h2>
+                    <p>This project involves creating an API integration between AfterShip and Klaviyo to automatically deliver tracking events to customers via email notifications.</p>
+                    
+                    <div class="note">
+                        <strong><i class="fas fa-lightbulb"></i> Goal:</strong> Create a tracking object in AfterShip and sync tracking events to Klaviyo for automated customer communications.
+                    </div>
+                    
+                    <h3 style="margin-top: 20px;">Integration Flow</h3>
+                    <div class="flow-diagram">
+                        <div class="flow-step">
+                            <div class="step-number">1</div>
+                            <div class="step-content">Customer places an order on e-commerce platform</div>
+                            <div class="step-arrow"><i class="fas fa-arrow-right"></i></div>
+                        </div>
+                        <div class="flow-step">
+                            <div class="step-number">2</div>
+                            <div class="step-content">System creates tracking object in AfterShip via API</div>
+                            <div class="step-arrow"><i class="fas fa-arrow-right"></i></div>
+                        </div>
+                        <div class="flow-step">
+                            <div class="step-number">3</div>
+                            <div class="step-content">AfterShip monitors carrier for tracking updates</div>
+                            <div class="step-arrow"><i class="fas fa-arrow-right"></i></div>
+                        </div>
+                        <div class="flow-step">
+                            <div class="step-number">4</div>
+                            <div class="step-content">Tracking events sent to Klaviyo via webhook</div>
+                            <div class="step-arrow"><i class="fas fa-arrow-right"></i></div>
+                        </div>
+                        <div class="flow-step">
+                            <div class="step-number">5</div>
+                            <div class="step-content">Klaviyo triggers automated email notifications to customer</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h2><i class="fas fa-code"></i> Implementation Example</h2>
+                    <p>Below is a sample JavaScript implementation for creating a tracking object in AfterShip:</p>
+                    
+                    <div class="code-block">
+// AfterShip API Integration Example
+const createTrackingObject = async (trackingData) => {
+    const apiKey = 'YOUR_AFTERSHIP_API_KEY';
+    const endpoint = 'https://api.aftership.com/tracking/2024-01/trackings';
+    
+    const headers = {
+        'Content-Type': 'application/json',
+        'as-api-key': apiKey
+    };
+    
+    const payload = {
+        tracking: {
+            tracking_number: trackingData.trackingNumber,
+            slug: trackingData.carrier,
+            title: trackingData.title,
+            customer_name: trackingData.customerName,
+            order_id: trackingData.orderId,
+            order_id_path: trackingData.orderUrl,
+            custom_fields: {
+                customer_email: trackingData.customerEmail,
+                klaviyo_profile_id: trackingData.klaviyoId
+            }
+        }
+    };
+    
+    try {
+        const response = await fetch(endpoint, {
+            method: 'POST',
+            headers: headers,
+            body: JSON.stringify(payload)
+        });
+        
+        const result = await response.json();
+        
+        if (response.ok) {
+            console.log('Tracking object created successfully:', result);
+            return result;
+        } else {
+            console.error('Error creating tracking object:', result);
+            throw new Error(result.message || 'Failed to create tracking object');
+        }
+    } catch (error) {
+        console.error('Network error:', error);
+        throw error;
+    }
+};
+
+// Example usage
+const trackingData = {
+    trackingNumber: '1Z12345E0205271688',
+    carrier: 'ups',
+    title: 'Summer Collection Order',
+    customerName: 'John Doe',
+    orderId: 'ORD-789123',
+    orderUrl: 'https://store.example.com/orders/789123',
+    customerEmail: 'john.doe@example.com',
+    klaviyoId: '01HXYZABCDEF'
+};
+
+// Call the function
+createTrackingObject(trackingData)
+    .then(response => console.log('Success:', response))
+    .catch(error => console.error('Error:', error));
+                    </div>
+                </div>
+            </div>
+            
+            <div>
+                <div class="card">
+                    <h2><i class="fas fa-book"></i> API Documentation</h2>
+                    <p>AfterShip API endpoint for creating a tracking object:</p>
+                    
+                    <div class="endpoint">
+                        <div class="endpoint-header">
+                            <span class="method">POST</span>
+                            <span class="url">https://api.aftership.com/tracking/2024-01/trackings</span>
+                        </div>
+                        <p>Creates a new tracking object in AfterShip to monitor shipment status.</p>
+                    </div>
+                    
+                    <h3>Headers</h3>
+                    <div class="parameter">
+                        <div class="parameter-name">Content-Type <span class="required">*required</span></div>
+                        <div class="parameter-desc">Must be set to <strong>application/json</strong></div>
+                    </div>
+                    <div class="parameter">
+                        <div class="parameter-name">as-api-key <span class="required">*required</span></div>
+                        <div class="parameter-desc">Your AfterShip API key for authentication</div>
+                    </div>
+                    
+                    <h3>Request Body Parameters</h3>
+                    <div class="parameter">
+                        <div class="parameter-name">tracking_number <span class="required">*required</span></div>
+                        <div class="parameter-desc">The tracking number provided by the carrier</div>
+                    </div>
+                    <div class="parameter">
+                        <div class="parameter-name">slug</div>
+                        <div class="parameter-desc">Carrier code (e.g., ups, fedex, dhl). If not provided, AfterShip will auto-detect.</div>
+                    </div>
+                    <div class="parameter">
+                        <div class="parameter-name">title</div>
+                        <div class="parameter-desc">Title of the tracking for internal reference</div>
+                    </div>
+                    <div class="parameter">
+                        <div class="parameter-name">customer_name</div>
+                        <div class="parameter-desc">Name of the customer for the shipment</div>
+                    </div>
+                    <div class="parameter">
+                        <div class="parameter-name">order_id</div>
+                        <div class="parameter-desc">Order ID from your store</div>
+                    </div>
+                    <div class="parameter">
+                        <div class="parameter-name">order_id_path</div>
+                        <div class="parameter-desc">URL to the order details page</div>
+                    </div>
+                    <div class="parameter">
+                        <div class="parameter-name">custom_fields</div>
+                        <div class="parameter-desc">Custom fields for integration (e.g., Klaviyo profile ID, customer email)</div>
+                    </div>
+                    
+                    <h3>Example Request Body</h3>
+                    <div class="json-example">
+{<br>
+&nbsp;&nbsp;<span class="json-key">"tracking"</span>: {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="json-key">"tracking_number"</span>: <span class="json-string">"1Z12345E0205271688"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="json-key">"slug"</span>: <span class="json-string">"ups"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="json-key">"title"</span>: <span class="json-string">"Summer Collection Order"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="json-key">"customer_name"</span>: <span class="json-string">"John Doe"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="json-key">"order_id"</span>: <span class="json-string">"ORD-789123"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="json-key">"order_id_path"</span>: <span class="json-string">"https://store.example.com/orders/789123"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="json-key">"custom_fields"</span>: {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="json-key">"customer_email"</span>: <span class="json-string">"john.doe@example.com"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="json-key">"klaviyo_profile_id"</span>: <span class="json-string">"01HXYZABCDEF"</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;}<br>
+}
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h2><i class="fas fa-flask"></i> API Testing Interface</h2>
+                    <p>Use this form to test creating a tracking object (simulated response).</p>
+                    
+                    <div class="test-area">
+                        <div class="form-group">
+                            <label for="trackingNumber">Tracking Number *</label>
+                            <input type="text" id="trackingNumber" placeholder="e.g., 1Z12345E0205271688" value="1Z12345E0205271688">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="carrier">Carrier</label>
+                            <select id="carrier">
+                                <option value="ups">UPS</option>
+                                <option value="fedex">FedEx</option>
+                                <option value="dhl">DHL</option>
+                                <option value="usps">USPS</option>
+                                <option value="">Auto-detect</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="orderId">Order ID</label>
+                            <input type="text" id="orderId" placeholder="e.g., ORD-789123" value="ORD-789123">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="customerName">Customer Name</label>
+                            <input type="text" id="customerName" placeholder="e.g., John Doe" value="John Doe">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="customerEmail">Customer Email</label>
+                            <input type="email" id="customerEmail" placeholder="e.g., john.doe@example.com" value="john.doe@example.com">
+                        </div>
+                        
+                        <button id="testApiBtn" class="btn">
+                            <i class="fas fa-paper-plane"></i> Test Create Tracking Object
+                        </button>
+                    </div>
+                    
+                    <div id="responseArea" class="response-area">
+                        <div class="response-header">
+                            <h3>API Response</h3>
+                            <div id="responseStatus" class="response-status success">Success</div>
+                        </div>
+                        <textarea id="responseBody" readonly></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <h2><i class="fas fa-exchange-alt"></i> Klaviyo Integration</h2>
+            <p>AfterShip can send webhook notifications to Klaviyo when tracking events occur. Below is the configuration for webhook setup:</p>
+            
+            <h3>Webhook Configuration in AfterShip</h3>
+            <div class="code-block">
+// AfterShip webhook configuration for Klaviyo
+{
+  "webhook": {
+    "url": "https://a.klaviyo.com/api/aftership-trackings",
+    "headers": {
+      "Authorization": "Klaviyo-API-Key YOUR_KLAVIYO_API_KEY",
+      "Content-Type": "application/json",
+      "Revision": "2023-10-15"
+    },
+    "active": true,
+    "notify_on": ["on_delivery", "on_exception", "on_transit"]
+  }
+}
+            </div>
+            
+            <h3>Sample Tracking Event Payload to Klaviyo</h3>
+            <div class="json-example">
+{<br>
+&nbsp;&nbsp;<span class="json-key">"data"</span>: {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="json-key">"type"</span>: <span class="json-string">"tracking-event"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="json-key">"attributes"</span>: {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="json-key">"event_name"</span>: <span class="json-string">"Tracking Updated"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="json-key">"properties"</span>: {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="json-key">"tracking_number"</span>: <span class="json-string">"1Z12345E0205271688"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="json-key">"status"</span>: <span class="json-string">"in_transit"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="json-key">"checkpoint_message"</span>: <span class="json-string">"Package has departed from facility"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="json-key">"checkpoint_time"</span>: <span class="json-string">"2024-06-15T14:30:00Z"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="json-key">"order_id"</span>: <span class="json-string">"ORD-789123"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="json-key">"customer_email"</span>: <span class="json-string">"john.doe@example.com"</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;}<br>
+}
+            </div>
+            
+            <div class="note">
+                <strong><i class="fas fa-info-circle"></i> Note:</strong> Klaviyo uses this tracking event data to trigger automated email flows, sending customers timely updates about their shipments.
+            </div>
+        </div>
+        
+        <div class="card">
+            <h2><i class="fas fa-tasks"></i> Next Steps & Implementation</h2>
+            <ol style="padding-left: 20px; margin-top: 15px;">
+                <li><strong>Obtain API Keys:</strong> Get your AfterShip API key and Klaviyo API key.</li>
+                <li><strong>Set Up Webhook:</strong> Configure AfterShip webhook to send events to Klaviyo.</li>
+                <li><strong>Create Email Flows in Klaviyo:</strong> Design automated email templates for different tracking statuses (in transit, out for delivery, delivered, exception).</li>
+                <li><strong>Test Integration:</strong> Create test tracking objects and verify webhook delivery to Klaviyo.</li>
+                <li><strong>Go Live:</strong> Implement the tracking creation in your e-commerce platform's order fulfillment process.</li>
+            </ol>
+            
+            <div style="margin-top: 20px; display: flex; gap: 15px;">
+                <a href="https://www.aftership.com/docs/tracking/sxafu5cay1usl-create-a-tracking?as_source=www.aftership.com%2Fdocs%2Ftracking%2Fquickstart%2Frate-limit&as_source_cta=left-sidebar" target="_blank" class="btn">
+                    <i class="fas fa-external-link-alt"></i> AfterShip Documentation
+                </a>
+                <a href="https://developers.klaviyo.com/en/docs" target="_blank" class="btn btn-success">
+                    <i class="fas fa-external-link-alt"></i> Klaviyo API Docs
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <footer>
+        <div class="container">
+            <p>API Development for Tracking Purposes | AfterShip to Klaviyo Integration</p>
+            <p>This is a demonstration interface for API implementation. Actual implementation requires proper authentication and server-side code.</p>
+            <p style="margin-top: 10px; font-size: 0.9rem;">&copy; 2024 Tracking API Project</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const testApiBtn = document.getElementById('testApiBtn');
+            const responseArea = document.getElementById('responseArea');
+            const responseStatus = document.getElementById('responseStatus');
+            const responseBody = document.getElementById('responseBody');
+            
+            testApiBtn.addEventListener('click', function() {
+                // Get form values
+                const trackingNumber = document.getElementById('trackingNumber').value;
+                const carrier = document.getElementById('carrier').value;
+                const orderId = document.getElementById('orderId').value;
+                const customerName = document.getElementById('customerName').value;
+                const customerEmail = document.getElementById('customerEmail').value;
+                
+                // Validate required fields
+                if (!trackingNumber) {
+                    alert('Please enter a tracking number');
+                    return;
+                }
+                
+                // Show loading state
+                testApiBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending Request...';
+                testApiBtn.disabled = true;
+                
+                // Simulate API call delay
+                setTimeout(() => {
+                    // Generate a mock response
+                    const mockResponse = {
+                        meta: {
+                            code: 201,
+                            message: "Tracking created successfully"
+                        },
+                        data: {
+                            tracking: {
+                                id: "65f2a1b3c8a2d40001abcdef",
+                                tracking_number: trackingNumber,
+                                slug: carrier || "ups",
+                                active: true,
+                                title: "Summer Collection Order",
+                                customer_name: customerName,
+                                order_id: orderId,
+                                order_id_path: "https://store.example.com/orders/" + (orderId ? orderId.toLowerCase().replace('ord-', '') : '789123'),
+                                tag: "Pending",
+                                checkpoints: [],
+                                created_at: new Date().toISOString(),
+                                updated_at: new Date().toISOString(),
+                                custom_fields: {
+                                    customer_email: customerEmail,
+                                    klaviyo_profile_id: "01HXYZ" + Math.random().toString(36).substr(2, 6).toUpperCase()
+                                }
+                            }
+                        }
+                    };
+                    
+                    // Display response
+                    responseStatus.textContent = "Success";
+                    responseStatus.className = "response-status success";
+                    responseBody.value = JSON.stringify(mockResponse, null, 2);
+                    responseArea.style.display = 'block';
+                    
+                    // Reset button
+                    testApiBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Test Create Tracking Object';
+                    testApiBtn.disabled = false;
+                    
+                    // Scroll to response
+                    responseArea.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }, 1500);
+            });
+            
+            // Add some sample JSON formatting for the examples
+            document.querySelectorAll('.json-example').forEach(element => {
+                const text = element.innerHTML;
+                // This is a simple JSON highlighter for our examples
+                // In a real implementation, you might want a more robust solution
+                element.innerHTML = text
+                    .replace(/(".*?"):/g, '<span class="json-key">$1</span>:')
+                    .replace(/:"(.*?)"/g, ': <span class="json-string">"$1"</span>')
+                    .replace(/: (\d+)/g, ': <span class="json-number">$1</span>');
+            });
+        });
+    </script>
+</body>
+</html>
